@@ -44,6 +44,12 @@ The `data/` directory is intentionally **not** committed:
 - **GISAID data cannot be redistributed** under the GISAID Terms of Use.
   Download `merged_gisaid_arbo_*.fasta` / `.tsv` yourself and place them in
   `data/`, matching the filenames in `config/config_dengue.yaml`.
+- The geocoded metadata tables `data/all_sequences_vietnam.csv` and
+  `data/all_sequences_china.csv` are committed with **GenBank records only**.
+  The corresponding GISAID (`EPI_ISL`) rows are kept locally in
+  `data/all_sequences_{vietnam,china}_gisaid.csv` (git-ignored). To reproduce
+  the full analysis, append those rows to the GenBank tables locally, e.g.:
+  `tail -n +2 data/all_sequences_vietnam_gisaid.csv >> data/all_sequences_vietnam.csv`
 - GenBank data is acquired automatically by the `acquire_genbank_data` rule.
 - `data/number_of_sequences.csv` — subsampling location table referenced by
   `config_dengue.yaml` (`subsampling.location_file`). Provide this file.
@@ -65,7 +71,6 @@ repo — add them before running the relevant rules:
 
 | Needed by | Missing item |
 |-----------|--------------|
-| `translate_sequences` (rule) | `reference_genomes/reference_{serotype}.gb` (only `.fasta` present) |
 | BEAST XML generation | `beauti_template/template.j2` |
 | Subsampling | `data/number_of_sequences.csv` |
 | GLM predictor processing | `climate_data/` rasters/geojson (see `process_glm_predictors_global`) |

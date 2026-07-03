@@ -13,6 +13,8 @@ logs/
 # Terms of Use. They must be downloaded by each user from gisaid.org.
 data/merged_gisaid_arbo_*.fasta
 data/merged_gisaid_arbo_*.tsv
+# GISAID-derived metadata rows kept in separate local files (not for publication)
+data/*_gisaid.csv
 
 # Large / regenerated data in general (GitHub rejects files > 100 MB)
 *.fasta
