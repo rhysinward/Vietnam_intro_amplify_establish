@@ -1,0 +1,199 @@
+# ============================================================================
+# Dengue Phylogenomic Pipeline Configuration
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# Serotypes and Genotypes
+# ----------------------------------------------------------------------------
+serotypes:
+  - Dengue_1
+  - Dengue_2
+  - Dengue_3
+  - Dengue_4
+
+genotypes:
+  - 1V
+  - 2I
+  - 2II
+  - 3V
+  - 4II
+  - 3III
+  - 1I
+  - 2III
+  - unassigned
+  - 4I
+  - 1IV
+  - 2V
+  - 1III
+  - 3I
+
+# Mapping of genotypes to serotypes
+genotype_serotype_map:
+  '1V': 'Dengue_1'
+  '2I': 'Dengue_2'
+  '2II': 'Dengue_2'
+  '3V': 'Dengue_3'
+  '4II': 'Dengue_4'
+  '3III': 'Dengue_3'
+  '1I': 'Dengue_1'
+  '2III': 'Dengue_2'
+  'unassigned': 'Dengue_1'
+  '4I': 'Dengue_4'
+  '1IV': 'Dengue_1'
+  '2V': 'Dengue_2'
+  '1III': 'Dengue_1'
+  '3I': 'Dengue_3'
+
+# ----------------------------------------------------------------------------
+# Input Files
+# ----------------------------------------------------------------------------
+input:
+  # GISAID data (optional - comment out if not using)
+  gisaid_metadata: "data/merged_gisaid_arbo_2025_05_29.tsv"
+  gisaid_sequences: "data/merged_gisaid_arbo_2025_05_29.fasta"
+  
+  # Additional metadata for geocoded sequences
+  vietnam_metadata: "data/all_sequences_vietnam.csv"
+  china_metadata: "data/all_sequences_china.csv"
+
+# ----------------------------------------------------------------------------
+# Data Acquisition
+# ----------------------------------------------------------------------------
+acquisition:
+  # Start date for GenBank downloads (YYYY-MM-DD format)
+  genbank_start_date: "01/01/2000"
+
+# ----------------------------------------------------------------------------
+# Filtering Parameters
+# ----------------------------------------------------------------------------
+filtering:
+  # Date range for sequences
+  start_date: "2000-01-01"
+  end_date: "2026-01-04"
+  
+  # Host filtering
+  genbank_host: "Homo sapiens"
+  gisaid_host: "Human"
+  
+  # Sequence completeness thresholds (proportion of non-gap/N characters)
+  wg_completeness: 0.31  # Whole genome threshold
+  eg_completeness: 0.31  # E gene threshold
+  
+  # Genotype filtering
+  min_genotype_count: 100  # Minimum sequences per genotype to retain
+  target_country: "Viet_Nam"  # Target country for genotype abundance filtering
+
+# ----------------------------------------------------------------------------
+# Phylogenetic Analysis
+# ----------------------------------------------------------------------------
+phylogenetics:
+  # IQ-TREE substitution model
+  iqtree_model: "HKY+F+I"
+  
+  # TreeTime/Augur parameters
+  clock_filter: 2  # Clock filter IQD threshold for outlier removal
+  clock_rate: 8.0e-4  # Molecular clock rate (substitutions/site/year)
+  clock_rate_std: 4e-4  # Standard deviation of clock rate
+
+# ----------------------------------------------------------------------------
+# Subsampling Strategy
+# ----------------------------------------------------------------------------
+subsampling:
+  location_file: "data/number_of_sequences.csv"
+  number_local: "all"  # Take all Vietnamese sequences
+  max_total: 2500  # Maximum total sequences (local + background)
+  time_interval: "Year"
+  method: "Even"
+
+# ----------------------------------------------------------------------------
+# Genome Structure
+# ----------------------------------------------------------------------------
+genome:
+  genes:
+    - C
+    - prM
+    - E
+    - NS1
+    - NS2A
+    - NS2B
+    - NS3
+    - NS4A
+    - NS4B
+    - NS5
+  feature_type: "CDS"
+
+# ----------------------------------------------------------------------------
+# BEAST Configuration
+# ----------------------------------------------------------------------------
+beast:
+  chain_length: 200000000
+  log_every: 20000  # Add this if not already there
+  beast_jar: "/path/to/thorney_beast/beast.jar"   # EDIT: path to your (thorney) BEAST jar
+  beagle_lib: "/path/to/beagle/lib"               # EDIT: path to your BEAGLE library dir
+  java_path: "java"
+  memory: "16g"
+  beagle_flags: "-beagle_GPU -beagle_double"
+  template: "beauti_template/template.j2"
+  
+  # Post-processing parameters
+  logcombiner_jar: "/path/to/thorney_beast/beast.jar"    # EDIT: LogCombiner (ships with BEAST)
+  treeannotator_jar: "/path/to/thorney_beast/beast.jar"  # EDIT: TreeAnnotator (ships with BEAST)
+  burnin_percent: 10  # Discard first 10% of each run
+  target_combined_trees: 3000  # Total trees after combining 3 replicates (~1000 per rep)
+  mcc_heights: "mean"  # or "median"
+  dta_chain_length: 100000000
+  dta_log_every: 10000
+
+# ----------------------------------------------------------------------------
+# Fertree (transmission lineage extraction)
+# ----------------------------------------------------------------------------
+fertree:
+  spatial_scale: "country"
+  fertree_bin: "fertree/fertree_install/bin/fertree"
+  target_location: "Vietnam"
+  burnin: 0.1
+  posterior_thin: 1000
+  posterior_cores: 4
+# Reference Genomes and Gene Maps
+# ----------------------------------------------------------------------------
+# Note: These are referenced by serotype in the pipeline
+# Expected locations:
+#   - reference_genomes/reference_{serotype}.fasta
+#   - reference_genomes/reference_{serotype}.gb
+#   - genemap/genemap_{serotype}.gff
+
+# ----------------------------------------------------------------------------
+# Nextclade Datasets
+# ----------------------------------------------------------------------------
+# Expected location: dengue-lineages-workflow/datasets/{serotype}
+# These should be downloaded separately using:
+# nextclade dataset get --name dengue --output-dir dengue-lineages-workflow/datasets/
+
+# ============================================================================
+# Notes
+# ============================================================================
+# 
+# Required directory structure:
+#   - data/                    (input data)
+#   - reference_genomes/       (serotype-specific references)
+#   - genemap/                 (serotype-specific gene maps)
+#   - dengue-lineages-workflow/datasets/  (Nextclade datasets)
+#   - beauti_template/         (BEAST templates)
+#   - thorney_beast/           (BEAST jar file)
+#   - code/                    (R and Python scripts)
+#   - config/                  (conda environment files)
+#
+# Conda environments required:
+#   - config/ncbi_datasets_env.yaml
+#   - config/r_env.yaml
+#   - config/alignment.yaml
+#   - config/nextstrain_all.yaml
+#   - config/iqtree.yaml
+#   - config/treetime.yaml
+#   - config/python.yaml
+#   - config/python_env_beast.yaml
+#   - config/r_env_maps.yaml
+#   - config/rust.yaml
+#   - config/beast_env.yml
+#
+# ============================================================================

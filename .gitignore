@@ -1,0 +1,49 @@
+# ============================================================================
+# Snakemake / pipeline artefacts
+# ============================================================================
+.snakemake/
+results/
+logs/
+*.log
+
+# ============================================================================
+# Input data — DO NOT COMMIT
+# ============================================================================
+# GISAID sequences & metadata may NOT be redistributed under the GISAID
+# Terms of Use. They must be downloaded by each user from gisaid.org.
+data/merged_gisaid_arbo_*.fasta
+data/merged_gisaid_arbo_*.tsv
+
+# Large / regenerated data in general (GitHub rejects files > 100 MB)
+*.fasta
+*.tsv
+*.nexus
+*.tree
+*.treefile
+*.trees
+*.nc
+
+# ...but keep small tracked exceptions (reference genomes, gene maps, datasets)
+!reference_genomes/*.fasta
+!reference_genomes/*.gb
+!genemap/*.gff
+!dengue-lineages-workflow/datasets/**/*.fasta
+!dengue-lineages-workflow/datasets/**/genome_annotation.gff3
+
+# ============================================================================
+# BEAST / large binaries
+# ============================================================================
+*.jar
+thorney_beast/
+fertree/
+
+# ============================================================================
+# OS / editor
+# ============================================================================
+.DS_Store
+*.swp
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+*.tar.gz

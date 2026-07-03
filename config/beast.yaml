@@ -1,0 +1,10 @@
+name: beast
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8
+  - jinja2
+  - pip
+  - beast

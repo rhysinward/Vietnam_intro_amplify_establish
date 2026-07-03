@@ -1,0 +1,97 @@
+# Dengue Phylogenomic & Phylogeographic Pipeline
+
+Snakemake workflow accompanying **Chapter 1 (Vietnam dengue)**. It takes dengue
+sequence data from acquisition through to phylodynamic inference:
+
+1. Data acquisition from GenBank and GISAID
+2. Cleaning, filtering, and quality control
+3. Serotype and genotype classification (Nextclade)
+4. Alignment and gene / whole-genome region extraction
+5. Subsampling and ML phylogenetic inference (IQ-TREE)
+6. Iterative time-calibration (TreeTime / Augur) and outlier removal
+7. Phylogeographic analysis (mugration) and Auspice export
+8. Transmission-lineage extraction (Fertree)
+9. BEAST phylodynamic and (GLM-)DTA analysis
+
+## Repository layout
+
+```
+workflow/
+├── Snakefile                     # main workflow (all rules)
+├── config/
+│   ├── config_dengue.yaml        # pipeline parameters — EDIT before running
+│   └── *.yaml                    # conda environment definitions
+├── code/                         # R / Python scripts called by rules
+├── reference_genomes/            # reference_{serotype}.fasta (+ .gb, see below)
+├── genemap/                      # genemap_{serotype}.gff
+├── dengue-lineages-workflow/     # Nextclade datasets per serotype
+└── data/                         # input data (NOT committed — see below)
+```
+
+## Requirements
+
+- [Snakemake](https://snakemake.readthedocs.io/) (`snakemake --use-conda`)
+- Conda / Mamba
+- IQ-TREE, TreeTime, Augur/Nextstrain, Nextclade
+- BEAST (thorney BEAST), BEAGLE, Fertree — for the phylodynamic stages
+
+## Setup
+
+### 1. Input data (not distributed with this repo)
+
+The `data/` directory is intentionally **not** committed:
+
+- **GISAID data cannot be redistributed** under the GISAID Terms of Use.
+  Download `merged_gisaid_arbo_*.fasta` / `.tsv` yourself and place them in
+  `data/`, matching the filenames in `config/config_dengue.yaml`.
+- GenBank data is acquired automatically by the `acquire_genbank_data` rule.
+- `data/number_of_sequences.csv` — subsampling location table referenced by
+  `config_dengue.yaml` (`subsampling.location_file`). Provide this file.
+
+### 2. Configure `config/config_dengue.yaml`
+
+Machine-specific paths in the `beast:` and `fertree:` sections are set to
+`/path/to/...` placeholders. **Edit these to your own paths** before running
+the BEAST stages:
+
+- `beast.beast_jar`, `beast.logcombiner_jar`, `beast.treeannotator_jar`
+- `beast.beagle_lib`, `beast.template`
+- `fertree.fertree_bin`
+
+### 3. Files you may need to add
+
+The following are referenced by the workflow but are **not** present in this
+repo — add them before running the relevant rules:
+
+| Needed by | Missing item |
+|-----------|--------------|
+| `translate_sequences` (rule) | `reference_genomes/reference_{serotype}.gb` (only `.fasta` present) |
+| BEAST XML generation | `beauti_template/template.j2` |
+| Subsampling | `data/number_of_sequences.csv` |
+| GLM predictor processing | `climate_data/` rasters/geojson (see `process_glm_predictors_global`) |
+
+All conda environments referenced by the workflow are provided in `config/`
+(`alignment`, `beast`, `iqtree`, `treetime`, `python`, `python_env_beast`,
+`ncbi_datasets_env`, `nextstrain_all`, `r_env`, `r_env_glm`, `r_env_maps`,
+`rust`).
+
+## Running
+
+```bash
+# Dry run to check the DAG resolves
+snakemake -n --use-conda
+
+# Full run (adjust cores)
+snakemake --use-conda --cores 8
+```
+
+Targets for the main stages are defined by the aggregate rules near the top of
+the `Snakefile` (`rule all`, `run_all_beast`, `run_all_dta`,
+`run_glm_dta_complete`, etc.).
+
+## Notes
+
+- `code/` contains ~50 scripts; 21 are wired into the `Snakefile`. A few
+  standalone/interactive scripts (`explore_nc.py`,
+  `get_dta_traits_and_fasta_for_beast.R`, `plot.trees.R`) still contain
+  hard-coded personal paths and are not part of the automated workflow.

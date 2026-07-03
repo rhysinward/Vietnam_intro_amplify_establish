@@ -1,0 +1,29 @@
+name: r_env_glm
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - r-base=4.3.3
+  - r-optparse
+  - r-dplyr
+  - r-tidyr
+  - r-sf
+  - r-raster
+  - r-ggplot2
+  - r-car
+  - r-rcpp
+  - r-rlang
+  - r-vctrs
+  - r-tidyselect
+  - r-purrr
+  - r-terra
+  - r-exactextractr
+  - r-elevatr
+  - r-progress
+  - r-sp
+  - libxml2
+  - libcurl
+  - libgdal
+  - proj
+  - geos
