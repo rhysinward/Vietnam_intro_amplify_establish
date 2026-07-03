@@ -66,14 +66,13 @@ the BEAST stages:
 
 ### 3. Files you may need to add
 
-The following are referenced by the workflow but are **not** present in this
-repo — add them before running the relevant rules:
+Large external inputs are **not** committed (git-ignored) and must be supplied
+locally before running the relevant rules:
 
-| Needed by | Missing item |
-|-----------|--------------|
-| BEAST XML generation | `beauti_template/template.j2` |
-| Subsampling | `data/number_of_sequences.csv` |
-| GLM predictor processing | `climate_data/` rasters/geojson (see `process_glm_predictors_global`) |
+| Needed by | External input |
+|-----------|----------------|
+| GISAID stages | `data/merged_gisaid_arbo_*.fasta` / `.tsv` (from gisaid.org) |
+| GLM predictor processing (`process_glm_predictors_global`) | `climate_data/` rasters + geojson (~1.7 GB: WorldPop, MODIS NDVI/EVI, aridity, HFP, precipitation) |
 
 All conda environments referenced by the workflow are provided in `config/`
 (`alignment`, `beast`, `iqtree`, `treetime`, `python`, `python_env_beast`,
