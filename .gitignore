@@ -25,6 +25,12 @@ data/*_gisaid.csv
 *.trees
 *.nc
 
+# Climate/environmental rasters for GLM predictors — large external inputs,
+# downloaded separately (WorldPop, MODIS, aridity, HFP, precipitation, etc.)
+climate_data/
+*.tif
+*.rds
+
 # ...but keep small tracked exceptions (reference genomes, gene maps, datasets)
 !reference_genomes/*.fasta
 !reference_genomes/*.gb
