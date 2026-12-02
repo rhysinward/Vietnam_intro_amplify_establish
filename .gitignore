@@ -55,3 +55,15 @@ __pycache__/
 .Rhistory
 .RData
 *.tar.gz
+
+# ============================================================================
+# Downstream analysis (analysis/) — code only; outputs regenerate
+# ============================================================================
+analysis/**/results/
+analysis/**/results_*/
+analysis/**/logs/
+analysis/**/_before_*/
+analysis/**/_zip_*/
+analysis/**/Supplementary_Figures_Final/
+analysis/**/audit_text_numbers/
+analysis/**/*.rds
